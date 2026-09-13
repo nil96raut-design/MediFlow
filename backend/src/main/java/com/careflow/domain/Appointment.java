@@ -23,6 +23,9 @@ public class Appointment extends BaseTenantEntity {
     @Column(name = "branch_code")
     private String branchCode;
 
+    @Column(name = "slot_id")
+    private UUID slotId;
+
     @Column(name = "appointment_time", nullable = false)
     private Instant appointmentTime;
 
@@ -36,7 +39,7 @@ public class Appointment extends BaseTenantEntity {
         super();
     }
 
-    public Appointment(UUID tenantId, UUID patientId, UUID doctorId, String branchCode, Instant appointmentTime, String reason) {
+    public Appointment(UUID tenantId, UUID patientId, UUID doctorId, String branchCode, Instant appointmentTime, String reason, UUID slotId) {
         super(tenantId);
         this.patientId = patientId;
         this.doctorId = doctorId;
@@ -44,6 +47,7 @@ public class Appointment extends BaseTenantEntity {
         this.appointmentTime = appointmentTime;
         this.reason = reason;
         this.status = AppointmentStatus.SCHEDULED;
+        this.slotId = slotId;
     }
 
     public UUID getPatientId() {
@@ -92,5 +96,13 @@ public class Appointment extends BaseTenantEntity {
 
     public void setStatus(AppointmentStatus status) {
         this.status = status;
+    }
+
+    public UUID getSlotId() {
+        return slotId;
+    }
+
+    public void setSlotId(UUID slotId) {
+        this.slotId = slotId;
     }
 }
