@@ -114,3 +114,23 @@
 - **Commit SHA**: `59d7ac1`
 - **Next Action**: Checkpoint commit to `feature/phase-2-auth-tenant` and present human gate review before Phase 3 Flyway migrations.
 
+---
+
+## Iteration 4: Phase 3 Database Schema Migration & Verification
+- **Timestamp**: 2026-09-13T14:35:00Z
+- **Phase**: Phase 3 — Database Schema Deployment
+- **Task ID**: `TASK-PHASE-3-001`
+- **Objective**: Implement deterministic schema migration via Flyway to replace auto-DDL. Ensure schema strictly matches JPA entities and passes Hibernate validation under H2 testing.
+- **Files Changed**:
+  - `backend/pom.xml`
+  - `backend/src/main/resources/application-local-embedded.yml`
+  - `backend/src/main/resources/db/migration/V1__initial_schema.sql`
+  - `research/phase-3/readme.md`
+  - `research/phase-3/repo-questions.md`
+  - `.ralph/acceptance.md`
+  - `.ralph/progress.md`
+- **Tests Run**: `mvn test`
+- **Test Result**: PASS (30 tests run, 0 failures, 0 errors, build time 15.9s).
+- **Review Result**: Schema perfectly aligns with JPA entities. Foreign keys defined appropriately. H2 and PostgreSQL syntax parity achieved using standard `UUID` types instead of explicit Postgres extensions.
+- **Commit SHA**: (Pending Checkpoint)
+- **Next Action**: Request human review for Phase 3 completion, then proceed to Phase 4 (CareFlow Sync Engine & External API Mocking).

@@ -63,6 +63,16 @@
             <version>${neo4j-java-driver.version}</version>
         </dependency>
 
+        <!-- Database Migrations -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+
         <!-- Apache Commons CSV for Import Engine -->
         <dependency>
             <groupId>org.apache.commons</groupId>
