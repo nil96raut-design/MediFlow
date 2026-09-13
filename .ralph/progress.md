@@ -111,6 +111,6 @@
   - `ImportPreviewControllerTest`: 3/3 pass
   - `ImportPreviewServiceTest`: 8/8 pass
 - **Review Result**: Strict tenant isolation verified at filter, controller, and repository levels. Unauthenticated or cross-tenant access is rejected with 401 or 404. Thread context cleanup guaranteed in finally block.
-- **Commit SHA**: Pending
+- **Commit SHA**: `59d7ac1`
 - **Next Action**: Checkpoint commit to `feature/phase-2-auth-tenant` and present human gate review before Phase 3 Flyway migrations.
 
