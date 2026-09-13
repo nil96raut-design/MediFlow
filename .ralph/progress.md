@@ -60,4 +60,57 @@
   - `ImportPreviewControllerTest`: 3/3 pass (`/preview`, guarded `/commit` returns 423 LOCKED, error report)
   - `ImportPreviewServiceTest`: 8/8 pass (`TC-IMPORT-001` through `TC-IMPORT-007` + error report CSV)
 - **Review Result**: Adversarial checks satisfied: zero database writes in preview, commit locked with 423, no bean conflicts, E.164 normalization verified.
-- **Next Action**: Commit checkpoint to git and present human review gate before Phase 3 DB migrations.
+- **Commit SHA**: `8815e5e`
+- **Next Action**: Execute Phase 2 Auth & Tenant Isolation Skeleton.
+
+---
+
+## Iteration 3: Phase 2 Auth & Tenant Skeleton
+- **Timestamp**: 2026-09-13T14:15:00Z
+- **Phase**: Phase 2 — Auth & Multi-Tenant Isolation Skeleton
+- **Task ID**: `TASK-PHASE-2-001`
+- **Objective**: Implement thread-safe multi-tenant isolation, BaseTenantEntity, JWT authentication, user roles, JPA domain entities, repositories with tenant query scoping, REST endpoints (`/api/v1/auth/*`, `/api/v1/clinics`, `/api/v1/doctors`), and adversarial tenant isolation tests.
+- **Files Changed**:
+  - `research/phase-2/readme.md`
+  - `research/phase-2/repo-questions.md`
+  - `backend/src/main/java/com/careflow/common/BaseTenantEntity.java`
+  - `backend/src/main/java/com/careflow/common/TenantContext.java`
+  - `backend/src/main/java/com/careflow/common/TenantFilter.java`
+  - `backend/src/main/java/com/careflow/auth/UserRole.java`
+  - `backend/src/main/java/com/careflow/auth/UserPrincipal.java`
+  - `backend/src/main/java/com/careflow/auth/JwtService.java`
+  - `backend/src/main/java/com/careflow/dto/LoginRequest.java`
+  - `backend/src/main/java/com/careflow/dto/LoginResponse.java`
+  - `backend/src/main/java/com/careflow/dto/CreateClinicRequest.java`
+  - `backend/src/main/java/com/careflow/dto/CreateDoctorRequest.java`
+  - `backend/src/main/java/com/careflow/domain/Clinic.java`
+  - `backend/src/main/java/com/careflow/domain/Branch.java`
+  - `backend/src/main/java/com/careflow/domain/Doctor.java`
+  - `backend/src/main/java/com/careflow/domain/Patient.java`
+  - `backend/src/main/java/com/careflow/domain/Appointment.java`
+  - `backend/src/main/java/com/careflow/domain/AppointmentStatus.java`
+  - `backend/src/main/java/com/careflow/repository/ClinicRepository.java`
+  - `backend/src/main/java/com/careflow/repository/BranchRepository.java`
+  - `backend/src/main/java/com/careflow/repository/DoctorRepository.java`
+  - `backend/src/main/java/com/careflow/repository/PatientRepository.java`
+  - `backend/src/main/java/com/careflow/repository/AppointmentRepository.java`
+  - `backend/src/main/java/com/careflow/controller/AuthController.java`
+  - `backend/src/main/java/com/careflow/controller/ClinicController.java`
+  - `backend/src/main/java/com/careflow/controller/DoctorController.java`
+  - `backend/src/test/java/com/careflow/auth/JwtServiceTest.java`
+  - `backend/src/test/java/com/careflow/controller/AuthControllerTest.java`
+  - `backend/src/test/java/com/careflow/controller/TenantIsolationTest.java`
+  - `.ralph/acceptance.md`
+  - `.ralph/progress.md`
+- **Tests Run**: `mvn test`
+- **Test Result**: PASS (30 tests run, 0 failures, 0 errors across entire backend suite):
+  - `AuthControllerTest`: 5/5 pass
+  - `TenantIsolationTest`: 7/7 pass (including adversarial cross-tenant code collision and JWT spoofing defense)
+  - `JwtServiceTest`: 2/2 pass
+  - `HealthCheckControllerTest`: 5/5 pass
+  - `ImportPreviewControllerTest`: 3/3 pass
+  - `ImportPreviewServiceTest`: 8/8 pass
+- **Review Result**: Strict tenant isolation verified at filter, controller, and repository levels. Unauthenticated or cross-tenant access is rejected with 401 or 404. Thread context cleanup guaranteed in finally block.
+- **Commit SHA**: Pending
+- **Next Action**: Checkpoint commit to `feature/phase-2-auth-tenant` and present human gate review before Phase 3 Flyway migrations.
+

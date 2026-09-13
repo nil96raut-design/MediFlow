@@ -1,10 +1,15 @@
 # Current Task — Ralph Loop
 
-**Task ID**: `TASK-STARTUP-001`  
-**Phase**: Startup Sequence & Phase 1 Local Infrastructure  
-**Objective**: 
-1. Re-establish clean local infrastructure files (`docker-compose.yml`, `.env.example`, `README.local.md`, `mock-providers/`).
-2. Implement backend health check endpoints (`/health/db`, `/health/neo4j`, `/health/outbox`, `/health/mock-providers`) without conflicting bean names.
-3. Verify with targeted unit/integration tests (`mvn test`) until PASS.
-4. Deliver minimal Import Preview API stub and frontend page (preview only, ZERO DB writes).
-5. Record checkpoint in `.ralph/progress.md` and await human gate before Phase 3 DB migrations.
+**Task ID**: `TASK-PHASE-2-001`  
+**Phase**: Phase 2 — Auth & Tenant Skeleton  
+**Objective**:
+1. Create `research/phase-2/readme.md` and `research/phase-2/repo-questions.md`.
+2. Implement `BaseTenantEntity` with `tenantId` discriminator and audit fields (`createdAt`, `updatedAt`).
+3. Implement `TenantContext` (ThreadLocal) and `TenantFilter` extracting tenant from JWT token or `X-Tenant-ID` header.
+4. Implement JWT service and Auth controller (`POST /api/v1/auth/login`, `GET /api/v1/auth/me`).
+5. Create base domain JPA entities: `Clinic`, `Branch`, `Doctor`, `Patient`, `Appointment` POJOs (annotated, no direct DB table mutation until Phase 3).
+6. Create Spring Data JPA repositories with tenant-scoped query methods.
+7. Create endpoints: `GET /api/v1/clinics`, `GET /api/v1/doctors`.
+8. Write unit & integration tests proving strict **Tenant Isolation**: user from Tenant A can NEVER see Tenant B resources.
+9. Execute tests via `mvn test` until all pass.
+10. Update `.ralph` persistent state and commit checkpoint.

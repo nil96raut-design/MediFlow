@@ -1,17 +1,16 @@
 # Acceptance Criteria — Ralph Loop
 
-## TASK: TASK-STARTUP-001 (Phase 1 Local Infra & Preview Stub)
+## TASK: TASK-PHASE-2-001 (Phase 2 Auth & Tenant Skeleton)
 
-### Criteria Status:
-- [x] `docker-compose.yml` defines PostgreSQL 16, Neo4j 5, Redis 7, and Mock Provider services.
-- [x] `.env.example` documents all required keys with zero hardcoded secrets.
-- [x] `mock-providers/server.js` starts on port 8089 and responds to `/health` with 200 UP.
-- [x] Backend Spring Boot compiles with zero errors under JDK 24 / Maven.
-- [x] No bean definition conflicts exist (single authoritative `HealthCheckController`).
-- [x] Endpoints `/health/db`, `/health/neo4j`, `/health/outbox`, `/health/mock-providers` return 200 UP in local-embedded profile.
-- [x] Preview intake endpoint (`POST /api/v1/appointments/import/preview`) accepts test dataset, normalizes phones, detects duplicate collisions, and performs ZERO database writes.
-- [x] Guarded commit endpoint returns HTTP 423 LOCKED in preview mode with clear safety explanation.
-- [x] Integration and unit tests pass cleanly with `mvn test` (16/16 tests passing, 0 failures, 0 errors).
-- [x] Commit checkpoint created and `.ralph/progress.md` updated.
-
-**Overall Task Status**: `PASS`
+### Acceptance Criteria:
+- [x] `research/phase-2/readme.md` and `research/phase-2/repo-questions.md` present.
+- [x] `BaseTenantEntity` base class provides `tenantId` (UUID) with audit timestamps.
+- [x] `TenantContext` provides thread-safe tenant storage with cleanup.
+- [x] `TenantFilter` intercepts requests and enforces `X-Tenant-ID` or JWT claims.
+- [x] Auth endpoints implemented: `POST /api/v1/auth/login` returns signed token; `GET /api/v1/auth/me` returns current user & tenant.
+- [x] JPA entities defined: `Clinic`, `Branch`, `Doctor`, `Patient`, `Appointment` POJOs with validation constraints.
+- [x] Role skeleton defined (`PLATFORM_ADMIN`, `CLINIC_ADMIN`, `RECEPTIONIST`, `DOCTOR`, `STAFF`, `PATIENT`).
+- [x] Repositories provide tenant-scoped queries: `findAllByTenantId(...)`.
+- [x] Endpoints `GET /api/v1/clinics` and `GET /api/v1/doctors` return only resources for caller's tenant.
+- [x] Integration test verifies **Tenant Isolation**: request with Tenant A cannot see Tenant B clinics, doctors, or appointments.
+- [x] All tests pass via `mvn test` with zero regressions (30/30 tests pass).
