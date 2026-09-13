@@ -57,3 +57,41 @@ ON CREATE SET
     t1.timestamp = datetime('2026-09-13T12:15:00Z');
 
 MERGE (t1)-[:VERIFIES]->(d1);
+
+// 5. Phase 2 Auth & Multi-Tenant Isolation Nodes
+MERGE (r2:Research {id: 'Research-002'})
+ON CREATE SET 
+    r2.title = 'Multi-Tenant Isolation & HMAC-SHA256 JWT Authentication Architecture',
+    r2.url = 'research/phase-2/readme.md',
+    r2.status = 'COMPLETED',
+    r2.created_at = datetime('2026-09-13T14:00:00Z');
+
+MERGE (q2:Question {id: 'Question-002'})
+ON CREATE SET 
+    q2.title = 'Phase 2 Architecture Questions: Tenant Context Propagation & Edge Cases',
+    q2.url = 'research/phase-2/repo-questions.md',
+    q2.status = 'RESOLVED',
+    q2.created_at = datetime('2026-09-13T14:05:00Z');
+
+MERGE (d2:Design {id: 'Design-002'})
+ON CREATE SET 
+    d2.title = 'BaseTenantEntity, ThreadLocal TenantContext, and Repository Scoping Design',
+    d2.url = 'research/phase-2/readme.md',
+    d2.status = 'IMPLEMENTED',
+    d2.created_at = datetime('2026-09-13T14:10:00Z');
+
+MERGE (t2:TestRun {id: 'TestRun-002'})
+ON CREATE SET 
+    t2.suite = 'Multi-Tenant Isolation & JWT Auth Suite',
+    t2.testsRun = 30,
+    t2.passed = 30,
+    t2.failed = 0,
+    t2.status = 'SUCCESS',
+    t2.commit_sha = '59d7ac1',
+    t2.timestamp = datetime('2026-09-13T14:15:00Z');
+
+MERGE (w)-[:HAS_RESEARCH]->(r2);
+MERGE (r2)-[:RAISED_QUESTION]->(q2);
+MERGE (d2)-[:DERIVED_FROM]->(r2);
+MERGE (t2)-[:VERIFIES]->(d2);
+
