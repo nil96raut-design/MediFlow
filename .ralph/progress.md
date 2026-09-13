@@ -1,0 +1,63 @@
+# Progress Ledger — Ralph Loop (Append-Only)
+
+## Iteration 1: Phase 0 Preflight & Initial Scaffolding
+- **Timestamp**: 2026-09-13T11:10:00Z
+- **Phase**: Phase 0 — Preflight Audit
+- **Task ID**: `TASK-PREFLIGHT-001`
+- **Objective**: Establish ground truth via repository inspection, prevent hallucination, set up safety controls and PR template.
+- **Files Changed**:
+  - `research/preflight/readme.md`
+  - `research/preflight/repo-questions.md`
+  - `scripts/repo-inspect.ps1`
+  - `scripts/repo-inspect.sh`
+  - `ops/IMPLEMENTATION_CONTROL.md`
+  - `.github/pull_request_template.md`
+  - `.gitignore`
+- **Tests Run**: `scripts/repo-inspect.ps1`
+- **Test Result**: PASS (Exit code 0, clean greenfield baseline verified).
+- **Review Result**: Human checkpoint documented; 6 architectural questions cataloged.
+- **Commit SHA**: `b5a2fe2`
+- **Next Action**: Execute Phase 1 local infrastructure and startup preview stub.
+
+---
+
+## Iteration 2: Phase 1 Local Infrastructure & Appointment Intake Preview Stub
+- **Timestamp**: 2026-09-13T12:15:00Z
+- **Phase**: Phase 1 Local Infra & Startup Sequence
+- **Task ID**: `TASK-STARTUP-001`
+- **Objective**: Implement local Docker infrastructure, mock communication provider, Spring Boot health check endpoints, non-mutating preview dry-run intake API, and frontend preview interface.
+- **Files Changed**:
+  - `docker-compose.yml`
+  - `.env.example`
+  - `README.local.md`
+  - `mock-providers/server.js`
+  - `mock-providers/package.json`
+  - `mock-providers/Dockerfile`
+  - `backend/pom.xml`
+  - `backend/src/main/resources/application.yml`
+  - `backend/src/main/resources/application-local.yml`
+  - `backend/src/main/resources/application-local-embedded.yml`
+  - `backend/src/main/java/com/careflow/CareFlowApplication.java`
+  - `backend/src/main/java/com/careflow/dto/HealthStatusResponse.java`
+  - `backend/src/main/java/com/careflow/dto/RawAppointmentRow.java`
+  - `backend/src/main/java/com/careflow/dto/ImportRowEvaluation.java`
+  - `backend/src/main/java/com/careflow/dto/ImportPreviewResponse.java`
+  - `backend/src/main/java/com/careflow/dto/ValidationStatus.java`
+  - `backend/src/main/java/com/careflow/service/PhoneNormalizationService.java`
+  - `backend/src/main/java/com/careflow/service/DoctorMatchingService.java`
+  - `backend/src/main/java/com/careflow/service/BranchResolutionService.java`
+  - `backend/src/main/java/com/careflow/service/ImportPreviewService.java`
+  - `backend/src/main/java/com/careflow/controller/HealthCheckController.java`
+  - `backend/src/main/java/com/careflow/controller/ImportPreviewController.java`
+  - `backend/src/test/java/com/careflow/controller/HealthCheckControllerTest.java`
+  - `backend/src/test/java/com/careflow/controller/ImportPreviewControllerTest.java`
+  - `backend/src/test/java/com/careflow/service/ImportPreviewServiceTest.java`
+  - `frontend/index.html`
+  - `.ralph/*`
+- **Tests Run**: `mvn test` (Maven Surefire test runner under JDK 24)
+- **Test Result**: PASS (16 tests run, 0 failures, 0 errors, build time 16.0s):
+  - `HealthCheckControllerTest`: 5/5 pass (`/health/db`, `/health/neo4j`, `/health/outbox`, `/health/mock-providers`, `/health/all`)
+  - `ImportPreviewControllerTest`: 3/3 pass (`/preview`, guarded `/commit` returns 423 LOCKED, error report)
+  - `ImportPreviewServiceTest`: 8/8 pass (`TC-IMPORT-001` through `TC-IMPORT-007` + error report CSV)
+- **Review Result**: Adversarial checks satisfied: zero database writes in preview, commit locked with 423, no bean conflicts, E.164 normalization verified.
+- **Next Action**: Commit checkpoint to git and present human review gate before Phase 3 DB migrations.

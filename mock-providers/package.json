@@ -1,0 +1,12 @@
+{
+  "name": "careflow-mock-providers",
+  "version": "1.0.0",
+  "description": "Mock Telephony & Messaging Providers (WhatsApp, SMS, Voice IVR) for CareFlow AI",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["careflow", "mock", "telephony", "whatsapp", "sms", "ivr"],
+  "author": "CareFlow AI Team",
+  "license": "UNLICENSED"
+}

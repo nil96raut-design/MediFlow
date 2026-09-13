@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareFlow AI — Appointment Intake Preview Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0f1d;
+      --bg-secondary: #131b2e;
+      --bg-card: rgba(24, 34, 58, 0.7);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-indigo: #6366f1;
+      --status-valid-bg: rgba(16, 185, 129, 0.15);
+      --status-valid-text: #34d399;
+      --status-valid-border: rgba(16, 185, 129, 0.3);
+      --status-invalid-bg: rgba(239, 68, 68, 0.15);
+      --status-invalid-text: #f87171;
+      --status-invalid-border: rgba(239, 68, 68, 0.3);
+      --status-dup-bg: rgba(245, 158, 11, 0.15);
+      --status-dup-text: #fbbf24;
+      --status-dup-border: rgba(245, 158, 11, 0.3);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #172554 0%, var(--bg-primary) 70%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: white;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .badge-preview {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid var(--status-dup-border);
+      color: var(--status-dup-text);
+      padding: 0.35rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .hero-banner {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .hero-text h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--text-main);
+    }
+
+    .hero-text p {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.65rem 1.25rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo));
+      color: white;
+      border: none;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.95;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-locked {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      border: 1px dashed rgba(255, 255, 255, 0.15);
+      cursor: not-allowed;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .metric-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .metric-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .val-total { color: var(--text-main); }
+    .val-valid { color: var(--status-valid-text); }
+    .val-invalid { color: var(--status-invalid-text); }
+    .val-duplicate { color: var(--status-dup-text); }
+
+    .dropzone {
+      border: 2px dashed rgba(56, 189, 248, 0.3);
+      border-radius: 16px;
+      padding: 2.5rem;
+      text-align: center;
+      background: rgba(19, 27, 46, 0.5);
+      cursor: pointer;
+      margin-bottom: 2rem;
+      transition: all 0.2s;
+    }
+
+    .dropzone:hover {
+      border-color: var(--accent-blue);
+      background: rgba(19, 27, 46, 0.8);
+    }
+
+    .table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .table-header h3 {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.02);
+      padding: 0.9rem 1.25rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.65rem;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .pill-valid {
+      background: var(--status-valid-bg);
+      color: var(--status-valid-text);
+      border: 1px solid var(--status-valid-border);
+    }
+
+    .pill-invalid {
+      background: var(--status-invalid-bg);
+      color: var(--status-invalid-text);
+      border: 1px solid var(--status-invalid-border);
+    }
+
+    .pill-duplicate {
+      background: var(--status-dup-bg);
+      color: var(--status-dup-text);
+      border: 1px solid var(--status-dup-border);
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+    }
+
+    .error-text {
+      color: var(--status-invalid-text);
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+    }
+
+    .footer-note {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo-icon">CF</div>
+        <div>
+          <h1>CareFlow AI</h1>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Clinic Appointment Intake Engine</p>
+        </div>
+      </div>
+      <div class="badge-preview">Stage 1: Preview Mode (Zero DB Writes)</div>
+    </header>
+
+    <div class="hero-banner">
+      <div class="hero-text">
+        <h2>Deterministic Batch Appointment Validation</h2>
+        <p>Preview, normalize E.164 patient phone numbers, resolve multi-branch codes, and detect slot collisions before committing to PostgreSQL.</p>
+      </div>
+      <div class="btn-group">
+        <button class="btn-secondary" id="loadSampleBtn">
+          <span>📁</span> Load TC-IMPORT Dataset
+        </button>
+        <button class="btn-locked" id="commitBtn" title="Locked during Phase 1 preview">
+          <span>🔒</span> Commit Import (Locked)
+        </button>
+      </div>
+    </div>
+
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-label">Total Rows</div>
+        <div class="metric-value val-total" id="metricTotal">0</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Valid (Ready)</div>
+        <div class="metric-value val-valid" id="metricValid">0</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Invalid Format</div>
+        <div class="metric-value val-invalid" id="metricInvalid">0</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Duplicate Collisions</div>
+        <div class="metric-value val-duplicate" id="metricDuplicate">0</div>
+      </div>
+    </div>
+
+    <div class="dropzone" id="dropzone">
+      <p style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem;">Drop your Clinic Appointment CSV here</p>
+      <p style="font-size: 0.85rem; color: var(--text-muted);">or click to browse from your computer (RFC 4180 CSV)</p>
+      <input type="file" id="fileInput" accept=".csv" style="display: none;">
+    </div>
+
+    <div class="table-card">
+      <div class="table-header">
+        <h3>Batch Preview Evaluation Matrix</h3>
+        <button class="btn-secondary" id="downloadErrorsBtn" style="display: none; padding: 0.4rem 0.8rem; font-size: 0.78rem;">
+          <span>📥</span> Download Error Report CSV
+        </button>
+      </div>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Row</th>
+              <th>Patient</th>
+              <th>Normalized Phone</th>
+              <th>Doctor</th>
+              <th>Branch</th>
+              <th>Appointment Time</th>
+              <th>Status</th>
+              <th>Validation Notes</th>
+            </tr>
+          </thead>
+          <tbody id="evaluationsTableBody">
+            <tr>
+              <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                No file loaded yet. Click <strong>"Load TC-IMPORT Dataset"</strong> or upload a CSV to run dry-run validation.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      CareFlow AI Engine • PostgreSQL Source of Truth • Neo4j Read-Only Projection • Strict Tenant Scoping
+    </div>
+  </div>
+
+  <script>
+    const sampleDataset = [
+      {
+        rowNumber: 1,
+        patientName: "Aarav Patel",
+        phoneNumber: "+919876543210",
+        doctorName: "Dr. Rajesh Verma",
+        branchCode: "MHC",
+        appointmentTime: "2026-09-15T09:00:00Z",
+        reason: "Cardiology Consultation",
+        language: "hi"
+      },
+      {
+        rowNumber: 2,
+        patientName: "Priya Sharma",
+        phoneNumber: "9876543211",
+        doctorName: "Dr. Rajesh Verma",
+        branchCode: "WSC",
+        appointmentTime: "2026-09-15T10:00:00Z",
+        reason: "Follow-up ECG",
+        language: "en"
+      },
+      {
+        rowNumber: 3,
+        patientName: "Sunita Deshmukh",
+        phoneNumber: "+91 (987) 654-3212",
+        doctorName: "Dr. Rajesh Verma",
+        branchCode: "MHC",
+        appointmentTime: "2026-09-15T11:00:00Z",
+        reason: "Hypertension Review",
+        language: "mr"
+      },
+      {
+        rowNumber: 4,
+        patientName: "Vikram Singh",
+        phoneNumber: "+919876543213",
+        doctorName: "Dr. Rajesh Verma",
+        branchCode: "MHC",
+        appointmentTime: "2026-09-15T09:00:00Z",
+        reason: "Routine Checkup",
+        language: "en"
+      },
+      {
+        rowNumber: 5,
+        patientName: "Karan Mehta",
+        phoneNumber: "12345",
+        doctorName: "Dr. Rajesh Verma",
+        branchCode: "MHC",
+        appointmentTime: "2026-09-15T14:00:00Z",
+        reason: "Chest Discomfort",
+        language: "gu"
+      },
+      {
+        rowNumber: 6,
+        patientName: "",
+        phoneNumber: "+919876543215",
+        doctorName: "Dr. Rajesh Verma",
+        branchCode: "MHC",
+        appointmentTime: "2026-09-15T15:00:00Z",
+        reason: "General Consultation",
+        language: "en"
+      },
+      {
+        rowNumber: 7,
+        patientName: "Meera Sen",
+        phoneNumber: "+919876543216",
+        doctorName: "Rajesh Verma",
+        branchCode: "DCC",
+        appointmentTime: "2026-09-15T16:00:00Z",
+        reason: "Echocardiogram",
+        language: "en"
+      }
+    ];
+
+    let currentJobId = null;
+
+    async function submitRowsForPreview(rows) {
+      try {
+        const res = await fetch('http://localhost:8080/api/v1/appointments/import/preview', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(rows)
+        });
+        if (!res.ok) throw new Error('Preview server returned ' + res.status);
+        const data = await res.json();
+        renderPreview(data);
+      } catch (err) {
+        console.warn('Backend preview request failed, rendering locally with equivalent rules:', err);
+        renderLocalFallback(rows);
+      }
+    }
+
+    function renderPreview(data) {
+      currentJobId = data.importJobId;
+      document.getElementById('metricTotal').textContent = data.totalRows;
+      document.getElementById('metricValid').textContent = data.validRows;
+      document.getElementById('metricInvalid').textContent = data.invalidRows;
+      document.getElementById('metricDuplicate').textContent = data.duplicateRows;
+
+      const tbody = document.getElementById('evaluationsTableBody');
+      tbody.innerHTML = '';
+
+      data.evaluations.forEach(row => {
+        const tr = document.createElement('tr');
+        const statusClass = row.status === 'VALID' ? 'pill-valid' : (row.status === 'DUPLICATE' ? 'pill-duplicate' : 'pill-invalid');
+        
+        tr.innerHTML = `
+          <td class="mono">#${row.rowNumber}</td>
+          <td><strong>${row.patientName || '<em style="color: var(--text-muted)">[Empty]</em>'}</strong></td>
+          <td class="mono">${row.normalizedPhoneNumber || row.rawPhoneNumber}</td>
+          <td>${row.resolvedDoctorName}</td>
+          <td><span class="mono">${row.branchCode}</span></td>
+          <td class="mono">${row.appointmentTime ? row.appointmentTime.replace('T', ' ').replace('Z', '') : '-'}</td>
+          <td><span class="pill ${statusClass}">${row.status}</span></td>
+          <td>${row.errors && row.errors.length ? `<span class="error-text">${row.errors.join('; ')}</span>` : '<span style="color: var(--text-muted)">—</span>'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if (data.invalidRows > 0 || data.duplicateRows > 0) {
+        const dlBtn = document.getElementById('downloadErrorsBtn');
+        dlBtn.style.display = 'inline-flex';
+        dlBtn.onclick = () => {
+          window.location.href = `http://localhost:8080/api/v1/appointments/import/${data.importJobId}/error-report.csv`;
+        };
+      }
+    }
+
+    function renderLocalFallback(rows) {
+      // Local client-side simulation when backend is not actively running
+      const evaluations = [];
+      const slotMap = new Map();
+      let valid = 0, invalid = 0, duplicate = 0;
+
+      rows.forEach((r, idx) => {
+        const errors = [];
+        if (!r.patientName || !r.patientName.trim()) errors.push('Patient name is mandatory');
+        let normPhone = (r.phoneNumber || '').replace(/[^0-9+]/g, '');
+        if (normPhone.length === 10) normPhone = '+91' + normPhone;
+        if (!normPhone.startsWith('+')) normPhone = '+' + normPhone;
+        if (normPhone.length < 11 || normPhone.length > 16) errors.push('Invalid phone number format');
+
+        const doctor = (r.doctorName || '').startsWith('Dr.') ? r.doctorName : 'Dr. ' + r.doctorName;
+        const key = doctor.toLowerCase() + '|' + (r.appointmentTime || '');
+        let status = 'VALID';
+
+        if (errors.length) {
+          status = 'INVALID';
+          invalid++;
+        } else if (slotMap.has(key)) {
+          status = 'DUPLICATE';
+          errors.push(`Intra-batch collision: ${doctor} already booked at ${r.appointmentTime} by row #${slotMap.get(key)}`);
+          duplicate++;
+        } else {
+          slotMap.set(key, idx + 1);
+          valid++;
+        }
+
+        evaluations.push({
+          rowNumber: idx + 1,
+          patientName: r.patientName,
+          normalizedPhoneNumber: normPhone,
+          rawPhoneNumber: r.phoneNumber,
+          resolvedDoctorName: doctor,
+          branchCode: r.branchCode || 'MHC',
+          appointmentTime: r.appointmentTime,
+          status,
+          errors
+        });
+      });
+
+      renderPreview({
+        importJobId: 'preview-local-sample',
+        totalRows: rows.length,
+        validRows: valid,
+        invalidRows: invalid,
+        duplicateRows: duplicate,
+        evaluations
+      });
+    }
+
+    document.getElementById('loadSampleBtn').addEventListener('click', () => {
+      submitRowsForPreview(sampleDataset);
+    });
+
+    document.getElementById('commitBtn').addEventListener('click', () => {
+      alert('Phase 1 Safety Rule: Database commit is locked during preview. Commit will be unlocked in Phase 5 upon human review of research/import-engine/questions.md');
+    });
+
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.style.borderColor = '#38bdf8'; });
+    dropzone.addEventListener('dragleave', () => { dropzone.style.borderColor = 'rgba(56, 189, 248, 0.3)'; });
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.style.borderColor = 'rgba(56, 189, 248, 0.3)';
+      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+    });
+
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length) handleFile(fileInput.files[0]);
+    });
+
+    function handleFile(file) {
+      const formData = new FormData();
+      formData.append('file', file);
+      fetch('http://localhost:8080/api/v1/appointments/import/preview', {
+        method: 'POST',
+        body: formData
+      })
+      .then(res => res.json())
+      .then(renderPreview)
+      .catch(err => {
+        alert('Could not upload to backend: ' + err.message + '\nUsing sample dataset instead.');
+        submitRowsForPreview(sampleDataset);
+      });
+    }
+  </script>
+</body>
+</html>
