@@ -1,4 +1,4 @@
-# MediFlow AI — Intelligent Healthcare Supply Chain & Medicine Redistribution Platform
+# MediFlow — Intelligent Healthcare Supply Chain & Medicine Redistribution Platform
 
 > **Problem Statement P5:** Smart Healthcare Logistics Platform for Real-Time Drug Inventory and Distribution Management  
 > **Architecture:** Modular Monolith (`Java 21` · `Spring Boot 3.5` · `MySQL 8` · `Flyway` · `React` · `TypeScript` · `Tailwind CSS` · `Recharts`)
