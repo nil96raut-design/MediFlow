@@ -1,32 +1,70 @@
-server:
-  port: ${SERVER_PORT:8080}
-
 spring:
   application:
-    name: careflow-backend
+    name: mediflow-ai
   profiles:
-    active: ${SPRING_PROFILES_ACTIVE:local-embedded}
+    default: local
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: UTC
   jpa:
     open-in-view: false
-    show-sql: false
-    properties:
-      hibernate:
-        format_sql: true
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
 
-careflow:
-  mock-provider:
-    base-url: ${MOCK_PROVIDER_BASE_URL:http://localhost:8089}
-  mcp:
-    use-supabase: ${FEATURE_USE_SUPABASE:false}
-    use-lovable: ${FEATURE_USE_LOVABLE:false}
-  automation:
-    global-kill-switch: ${AUTOMATION_GLOBAL_KILL_SWITCH:false}
+server:
+  port: ${SERVER_PORT:8080}
 
 management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info
   endpoint:
     health:
-      show-details: always
+      show-details: when_authorized
+
+mediflow:
+  app:
+    version: 0.1.0-SNAPSHOT
+    environment: ${SPRING_PROFILES_ACTIVE:local}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000}
+  security:
+    jwt-secret: ${JWT_SECRET:}
+    jwt-expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
+    qr-hmac-secret: ${QR_HMAC_SECRET:}
+  demo:
+    enabled: ${MEDIFLOW_DEMO_ENABLED:true}
+    default-password: ${DEMO_USER_PASSWORD:}
+  alerts:
+    scheduling-enabled: ${ALERT_SCHEDULING_ENABLED:true}
+    schedule-cron: ${ALERT_SCHEDULE_CRON:0 */5 * * * *}
+    expiring-soon-days: ${ALERT_EXPIRING_SOON_DAYS:45}
+    stockout-risk-days: ${ALERT_STOCKOUT_RISK_DAYS:5}
+    critical-days-of-cover: ${ALERT_CRITICAL_DAYS_OF_COVER:2.0}
+    critical-stock-ratio: ${ALERT_CRITICAL_STOCK_RATIO:0.25}
+    low-stock-multiplier: ${ALERT_LOW_STOCK_MULTIPLIER:1.0}
+    estimation-window-days: ${ALERT_ESTIMATION_WINDOW_DAYS:14}
+  forecasting:
+    model-version: ${FORECAST_MODEL_VERSION:WMA_7_28_V1}
+    short-window-days: ${FORECAST_SHORT_WINDOW_DAYS:7}
+    long-window-days: ${FORECAST_LONG_WINDOW_DAYS:28}
+    short-weight: ${FORECAST_SHORT_WEIGHT:0.7}
+    long-weight: ${FORECAST_LONG_WEIGHT:0.3}
+    default-lead-time-days: ${FORECAST_LEAD_TIME_DAYS:5}
+    default-holdout-days: ${FORECAST_HOLDOUT_DAYS:7}
+    min-backtest-warmup-days: ${FORECAST_BACKTEST_WARMUP_DAYS:14}
+    low-confidence-active-days-threshold: ${FORECAST_LOW_CONFIDENCE_DAYS:7}
+    high-confidence-span-days-threshold: ${FORECAST_HIGH_CONFIDENCE_SPAN_DAYS:28}
+  redistribution:
+    lead-time-days: ${REDIST_LEAD_TIME_DAYS:5}
+    safety-stock-days: ${REDIST_SAFETY_STOCK_DAYS:7}
+    planning-horizon-days: ${REDIST_PLANNING_HORIZON_DAYS:14}
+    min-transfer-shelf-life-days: ${REDIST_MIN_SHELF_LIFE_DAYS:15}
+    near-expiry-rescue-days: ${REDIST_NEAR_EXPIRY_DAYS:45}
+    recommendation-ttl-hours: ${REDIST_TTL_HOURS:48}

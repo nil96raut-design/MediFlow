@@ -1,0 +1,22 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    validate-on-migrate: true
+
+mediflow:
+  demo:
+    enabled: false
+  alerts:
+    scheduling-enabled: false
+  security:
+    jwt-secret: IntegrationTestJwtSecretKeyForHmacSha256MustBe32BytesPlus
+    jwt-expiration-seconds: 3600
+    qr-hmac-secret: IntegrationTestQrHmacSecretKeyMustBe32BytesPlus

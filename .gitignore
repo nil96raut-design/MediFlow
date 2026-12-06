@@ -1,49 +1,19 @@
-# CareFlow AI .gitignore
+# Build & dependencies
+backend/target/
+frontend/node_modules/
+frontend/dist/
 
-# Operating System Files
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# IDE & Editor files
-.idea/
-*.iml
-.vscode/
-*.swp
-*.swo
-.project
-.classpath
-.settings/
-
-# Java & Maven
-target/
-*.class
-*.jar
-*.war
-*.ear
-.mvn/wrapper/maven-wrapper.jar
-
-# Node & Frontend
-node_modules/
-dist/
-build/
-.npm/
+# Environment & local secrets (never commit real credentials)
+.env
+.env.*
+frontend/.env
+frontend/.env.*
+!.env.example
 *.log
 
-# Environment & Secrets (CRITICAL)
-.env
-.env.local
-.env.*.local
-*.pem
-*.key
-
-# Database & Runtime volumes
-data/
-pgdata/
-neo4j_data/
-redis_data/
-
-# Scratch & Temporary Logs
-scratch/
-tmp/
-*.tmp
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
